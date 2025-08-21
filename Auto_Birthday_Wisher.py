@@ -1,18 +1,32 @@
+# Krishan's Auto Birthday Wisher
+# Created by: Krishan Yadav
+# Email: gazzbro1191@gmail.com
+
 import pandas as pd
-from datetime import date
+from datetime import date, datetime
 import smtplib
 import os
 from pathlib import Path
 from getpass import getpass
 from email.message import EmailMessage
 from dotenv import load_dotenv
+from googleapiclient.discovery import build
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+import pickle
 
 # --- Configuration ---
-load_dotenv()  # Load environment variables from .env file
+load_dotenv()
 
-# Path to the data file, located in the same directory as the script
+# Paths
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_FILE = SCRIPT_DIR / "data.xlsx"
+CREDENTIALS_FILE = SCRIPT_DIR / "credentials.json"
+TOKEN_FILE = SCRIPT_DIR / "token.pickle"
+
+# Google Calendar API scope
+SCOPES = ['https://www.googleapis.com/auth/calendar.readonly']
 
 
 def send_birthday_email(recipient_email, subject, message, sender_email, sender_password):
@@ -52,7 +66,7 @@ def send_birthday_email(recipient_email, subject, message, sender_email, sender_
         return False
 
 
-def get_credentials():
+def get_email_credentials():
     """Get email credentials from environment or user input."""
     gmail_id = os.getenv("GMAIL_ID")
     gmail_pswd = os.getenv("GMAIL_PSWD")
@@ -65,9 +79,82 @@ def get_credentials():
     return gmail_id, gmail_pswd
 
 
+def get_calendar_service():
+    """Get Google Calendar service."""
+    creds = None
+    if TOKEN_FILE.exists():
+        with open(TOKEN_FILE, 'rb') as token:
+            creds = pickle.load(token)
+    
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            if not CREDENTIALS_FILE.exists():
+                print("Error: credentials.json not found!")
+                print("Download it from Google Cloud Console and place it in the app folder.")
+                return None
+            flow = InstalledAppFlow.from_client_secrets_file(str(CREDENTIALS_FILE), SCOPES)
+            creds = flow.run_local_server(port=0)
+        
+        with open(TOKEN_FILE, 'wb') as token:
+            pickle.dump(creds, token)
+    
+    return build('calendar', 'v3', credentials=creds)
+
+
+def get_calendar_birthdays(service):
+    """Get today's birthdays from Google Calendar."""
+    today = datetime.now().date()
+    start_time = datetime.combine(today, datetime.min.time()).isoformat() + 'Z'
+    end_time = datetime.combine(today, datetime.max.time()).isoformat() + 'Z'
+    
+    events_result = service.events().list(
+        calendarId='primary',
+        timeMin=start_time,
+        timeMax=end_time,
+        singleEvents=True,
+        orderBy='startTime'
+    ).execute()
+    
+    events = events_result.get('items', [])
+    birthdays = []
+    
+    for event in events:
+        summary = event.get('summary', '').lower()
+        if 'birthday' in summary or 'bday' in summary:
+            name = event.get('summary', '').replace("'s birthday", "").replace(" birthday", "")
+            birthdays.append({
+                'name': name,
+                'event': event.get('summary', ''),
+                'description': event.get('description', '')
+            })
+    
+    return birthdays
+
+
 def main():
     """Main function to check for birthdays and send wishes."""
-    gmail_id, gmail_pswd = get_credentials()
+    gmail_id, gmail_pswd = get_email_credentials()
+    
+    # Try to get Google Calendar birthdays
+    calendar_service = get_calendar_service()
+    calendar_birthdays = []
+    if calendar_service:
+        calendar_birthdays = get_calendar_birthdays(calendar_service)
+        if calendar_birthdays:
+            print(f"Found {len(calendar_birthdays)} birthday(s) in Google Calendar today!")
+            for birthday in calendar_birthdays:
+                print(f"- {birthday['name']}")
+    
+    # Send wishes for calendar birthdays
+    for birthday in calendar_birthdays:
+        message = f"Happy Birthday {birthday['name']}! 🎉\n\nWishing you a wonderful day filled with joy and happiness!\n\nBest regards,\nKrishan Yadav"
+        # You'll need to have email addresses for calendar contacts
+        # For now, we'll just print them
+        print(f"Would send birthday wish to {birthday['name']} (email needed)")
+    
+    # Continue with Excel file processing
 
     try:
         df = pd.read_excel(DATA_FILE)

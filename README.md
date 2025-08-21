@@ -1,65 +1,39 @@
-# Auto Birthday Wisher
+# Krishan's Auto Birthday Wisher
 
-An automated birthday wisher that sends personalized birthday emails to your friends and family. The application uses an Excel file to store contact information and automatically sends wishes on their special day.
+Personal automated birthday wisher by Krishan Yadav that sends personalized birthday emails to friends and family.
 
 ## Features
 
-- Automatic birthday detection based on current date
-- Personalized email messages for each contact
+- Automatic birthday detection
+- Personalized email messages
 - Tracks sent wishes to avoid duplicates
-- Secure credential handling with environment variables
-- Clean and maintainable code structure
+- Secure credential handling
 
-## Requirements
+## Setup
 
-Install the required Python packages:
-
-```bash
-pip install pandas openpyxl python-dotenv
-```
-
-## Setup Instructions
-
-### 1. Gmail App Password Setup
-**Important**: Use Gmail App Passwords instead of your regular password for better security.
-
-1. Enable 2-Factor Authentication on your Gmail account
-2. Generate an App Password:
-   - Go to Google Account settings
-   - Security → 2-Step Verification → App passwords
-   - Generate a new app password for "Mail"
-   - Copy the 16-character password
-
-### 2. Configuration
-
-1. **Environment Variables**: Edit the `.env` file:
-   ```
-   GMAIL_ID="your_email@gmail.com"
-   GMAIL_PSWD="your_16_character_app_password"
+1. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
    ```
 
-2. **Contact Data**: Update `data.xlsx` with your contacts:
-   - **Name**: Contact's name
-   - **Birthday**: Format as DD-MM-YYYY (e.g., "25-12-1990")
-   - **Email**: Contact's email address
-   - **Dialogue**: Personalized birthday message
-   - **LastWishedYear**: Leave empty (automatically managed)
+2. **Configure Gmail** in `.env`:
+   ```
+   GMAIL_ID="gazzbro1191@gmail.com"
+   GMAIL_PSWD="your_app_password"
+   ```
 
-### 3. Running the Application
+3. **Google Calendar Integration** (Optional):
+   - Follow `GOOGLE_CALENDAR_SETUP.md` for API setup
+   - Download `credentials.json` from Google Cloud Console
+   - App will auto-detect birthdays from your calendar
 
-```bash
-python Auto_Birthday_Wisher.py
-```
+4. **Add contacts** to `data.xlsx`:
+   - Name, Birthday (DD-MM-YYYY), Email, Message
 
-## Security Notes
+5. **Run**:
+   ```bash
+   python Auto_Birthday_Wisher.py
+   ```
 
-- Never commit your `.env` file with real credentials
-- Use Gmail App Passwords instead of regular passwords
-- The application will prompt for credentials if not found in environment variables
-
-## File Structure
-
-- `Auto_Birthday_Wisher.py` - Main application
-- `data.xlsx` - Contact database
-- `.env` - Environment variables (credentials)
-- `README.md` - This documentation
+---
+**Created by Krishan Yadav**
