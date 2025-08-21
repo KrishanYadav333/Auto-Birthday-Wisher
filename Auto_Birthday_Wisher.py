@@ -1,5 +1,5 @@
 import pandas as pd
-import datetime as dt
+from datetime import date
 import smtplib
 import os
 from pathlib import Path
@@ -10,10 +10,6 @@ from dotenv import load_dotenv
 # --- Configuration ---
 load_dotenv()  # Load environment variables from .env file
 
-# Load credentials from environment variables, or prompt user if not found.
-GMAIL_ID = os.getenv("GMAIL_ID")
-GMAIL_PSWD = os.getenv("GMAIL_PSWD")
-m
 # Path to the data file, located in the same directory as the script
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_FILE = SCRIPT_DIR / "data.xlsx"
@@ -56,13 +52,22 @@ def send_birthday_email(recipient_email, subject, message, sender_email, sender_
         return False
 
 
+def get_credentials():
+    """Get email credentials from environment or user input."""
+    gmail_id = os.getenv("GMAIL_ID")
+    gmail_pswd = os.getenv("GMAIL_PSWD")
+    
+    if not gmail_id or gmail_id == "your_email@gmail.com":
+        gmail_id = input("Enter your Gmail address: ")
+    if not gmail_pswd or gmail_pswd == "your_app_password":
+        gmail_pswd = getpass("Enter your Gmail App Password: ")
+    
+    return gmail_id, gmail_pswd
+
+
 def main():
     """Main function to check for birthdays and send wishes."""
-    global GMAIL_ID, GMAIL_PSWD
-    if not GMAIL_ID:
-        GMAIL_ID = input("Enter your Gmail address: ")
-    if not GMAIL_PSWD:
-        GMAIL_PSWD = getpass("Enter your Gmail password or App Password: ")
+    gmail_id, gmail_pswd = get_credentials()
 
     try:
         df = pd.read_excel(DATA_FILE)
@@ -71,14 +76,12 @@ def main():
         print("Please ensure 'data.xlsx' is in the same directory as the script.")
         return
 
-    today_str = dt.date.today().strftime("%d-%m")
-    current_year = str(dt.date.today().year)
+    today_str = date.today().strftime("%d-%m")
+    current_year = str(date.today().year)
     indices_to_update = []
 
     for index, person in df.iterrows():
         try:
-            # Assuming birthday is in 'DD-MM-YYYY' format in Excel.
-            # pd.to_datetime is flexible, but dayfirst=True helps interpret DD-MM formats correctly.
             birthday_date = pd.to_datetime(person['Birthday'], dayfirst=True).date()
             birthday_str = birthday_date.strftime("%d-%m")
         except (ValueError, TypeError):
@@ -92,8 +95,8 @@ def main():
                 recipient_email=person['Email'],
                 subject="Happy Birthday!",
                 message=person['Dialogue'],
-                sender_email=GMAIL_ID,
-                sender_password=GMAIL_PSWD
+                sender_email=gmail_id,
+                sender_password=gmail_pswd
             )
             if success:
                 indices_to_update.append(index)
@@ -102,7 +105,6 @@ def main():
         print(f"\nUpdating {len(indices_to_update)} record(s) in the data file...")
         for i in indices_to_update:
             old_years = df.loc[i, 'LastWishedYear']
-            # Correctly handle appending the new year, especially for the first time.
             new_years = current_year if pd.isna(old_years) or str(old_years).strip() == '' else f"{old_years}, {current_year}"
             df.loc[i, 'LastWishedYear'] = new_years
 

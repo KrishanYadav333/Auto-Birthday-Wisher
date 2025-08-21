@@ -1,31 +1,65 @@
 # Auto Birthday Wisher
 
-One forgets to send birthday wishes to friends many times. At such times an automatic birthday wisher comes handy. An automatic birthday wisher via email makes one's life easy. It will send the birthday wishes to friends via email automatically via a server and using an excel sheet to store the data of friends and their birthdays along with email id. It'll send the wishes to friends for all the upcoming years untill we stop the server.
+An automated birthday wisher that sends personalized birthday emails to your friends and family. The application uses an Excel file to store contact information and automatically sends wishes on their special day.
 
-## Setup instructions
+## Features
 
-In order to run this script, You just need the following modules:
+- Automatic birthday detection based on current date
+- Personalized email messages for each contact
+- Tracks sent wishes to avoid duplicates
+- Secure credential handling with environment variables
+- Clean and maintainable code structure
 
-- **Pandas** is a fast, powerful, flexible and easy to use open source data analysis and manipulation tool,
-built on top of the Python programming language.
+## Requirements
+
+Install the required Python packages:
+
 ```bash
-pip install pandas
+pip install pandas openpyxl python-dotenv
 ```
 
-- **Datetime** is a module used for Encapsulation of date/time values.
+## Setup Instructions
+
+### 1. Gmail App Password Setup
+**Important**: Use Gmail App Passwords instead of your regular password for better security.
+
+1. Enable 2-Factor Authentication on your Gmail account
+2. Generate an App Password:
+   - Go to Google Account settings
+   - Security → 2-Step Verification → App passwords
+   - Generate a new app password for "Mail"
+   - Copy the 16-character password
+
+### 2. Configuration
+
+1. **Environment Variables**: Edit the `.env` file:
+   ```
+   GMAIL_ID="your_email@gmail.com"
+   GMAIL_PSWD="your_16_character_app_password"
+   ```
+
+2. **Contact Data**: Update `data.xlsx` with your contacts:
+   - **Name**: Contact's name
+   - **Birthday**: Format as DD-MM-YYYY (e.g., "25-12-1990")
+   - **Email**: Contact's email address
+   - **Dialogue**: Personalized birthday message
+   - **LastWishedYear**: Leave empty (automatically managed)
+
+### 3. Running the Application
+
 ```bash
-pip install DateTime
+python Auto_Birthday_Wisher.py
 ```
 
-- **smtplib** module defines an SMTP client session object that can be used to send mail to any Internet machine with an SMTP or ESMTP listener daemon.
+## Security Notes
 
-## Configuration
-1. Assign the Gmail Id of sender to the GMAIL_ID variable in *line 10* of **"Auto B'Day Wisher.py"** file. (e.g. 'xyz@gmail.com')
-2. Similar to first step assign the Gmail password of sender to the GMAIL_PSWD variable in *line 11* of **"Auto B'Day Wisher.py"** file. (e.g. '1234')
-3. In **"data.xlsx"** file insert the name of the receiver in second column under *Name*. Similarly update the **Birthday** field with the birth date of receiver in the given format*("%dd-%mm-%YYYY")*. Update the **Dailogue** field with a short message you want to send and the **Email** field with the email of the receiver.
-4. Make sure to give permission to your google account from which you're sending email to **Allow less secure apps**. Just turn this *"ON"* from [here](https://support.google.com/accounts/answer/6010255?hl=en#zippy=%2Cif-less-secure-app-access-is-off-for-your-account).
-5. Run the command
-```bash
-python "Auto B'Day Wisher.py"
-```
+- Never commit your `.env` file with real credentials
+- Use Gmail App Passwords instead of regular passwords
+- The application will prompt for credentials if not found in environment variables
 
+## File Structure
+
+- `Auto_Birthday_Wisher.py` - Main application
+- `data.xlsx` - Contact database
+- `.env` - Environment variables (credentials)
+- `README.md` - This documentation
